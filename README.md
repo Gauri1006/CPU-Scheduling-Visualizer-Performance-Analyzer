@@ -1,128 +1,121 @@
-# CPU Scheduling Visualizer & Performance Analyzer
+# Interactive CPU Scheduling Simulator
 
-A Python-based interactive application that simulates and visualizes CPU scheduling algorithms and analyzes their performance using standard Operating System metrics.
+**CPU Scheduling Visualizer & Performance Analyzer**
+
+An interactive Python-based command-line application that simulates and compares four CPU scheduling algorithms using Gantt charts and performance metrics.
 
 ## About the Project
 
-CPU Scheduling Visualizer & Performance Analyzer is an educational project developed as part of the Operating Systems (ENCS351) capstone project.
+The Interactive CPU Scheduling Simulator is a capstone project developed for the Operating System (ENCS351) course.
 
-CPU scheduling is an essential function of an operating system that determines which process gets access to the CPU and for how long.
+CPU scheduling is an important function of an operating system that determines which process gets access to the CPU and in what order.
 
-This application allows users to enter process details, select or compare scheduling algorithms, visualize execution sequences through Gantt charts, and analyze scheduling performance using calculated metrics.
+This project provides an interactive environment where users can enter process details, execute different scheduling algorithms, visualize process execution through Gantt charts, and analyze their performance using standard scheduling metrics.
 
-## Problem Statement
-
-When multiple processes are waiting for CPU execution, the operating system must decide which process should execute first.
-
-Manually calculating execution sequences, waiting times, turnaround times and response times can be time-consuming and error-prone.
-
-This project provides an interactive way to simulate different CPU scheduling algorithms, visualize their execution and compare their performance using the same set of process inputs.
-
-## Objectives
-
-- Understand CPU scheduling and process management.
-- Implement different CPU scheduling algorithms.
-- Generate Gantt charts to visualize process execution.
-- Calculate process-wise scheduling metrics.
-- Compare the performance of scheduling algorithms.
-- Connect theoretical Operating System concepts with practical programming.
+The application uses Python for scheduling logic, Pandas for data handling, and Plotly for interactive visualizations.
 
 ## Features
 
-### 1. Process Input
+- Interactive command-line interface (CLI).
+- Manual process input and sample process loading.
+- Process ID, Arrival Time, Burst Time and Priority management.
+- Implementation of four CPU scheduling algorithms.
+- Interactive Gantt chart generation using Plotly.
+- Process-wise performance metrics.
+- Average Waiting Time, Turnaround Time and Response Time.
+- Comparison of all four scheduling algorithms.
+- Automatic identification of the algorithm with the lowest average waiting, turnaround and response time.
+- CPU idle-time handling.
+- Input validation for process details and time quantum.
 
-Users can enter the following details for each process:
+## CPU Scheduling Algorithms
+
+The simulator implements the following algorithms:
+
+### 1. First Come First Serve (FCFS)
+- Processes execute according to their arrival order.
+- Non-preemptive scheduling algorithm.
+- Simple and easy-to-understand scheduling approach.
+
+### 2. Shortest Job First (SJF)
+- Selects the process with the shortest burst time among the available processes.
+- Non-preemptive scheduling algorithm.
+- Uses arrival time and input order to resolve selection ties.
+
+### 3. Priority Scheduling
+- Selects a process based on its assigned priority.
+- Non-preemptive scheduling algorithm.
+- A lower priority number represents a higher priority.
+- Processes with equal priorities are handled using arrival time and input order.
+
+### 4. Round Robin (RR)
+- Allocates CPU time to processes in a cyclic manner.
+- Preemptive scheduling algorithm.
+- Uses a configurable time quantum.
+- Processes that are not completed during their allocated time are returned to the ready queue.
+
+## Process Input
+
+Users can manually enter process details or load predefined sample processes.
 
 | Parameter | Description |
 |---|---|
-| Process ID | Unique identifier of a process |
-| Arrival Time | Time at which a process enters the ready queue |
-| Burst Time | CPU execution time required by a process |
-| Priority | Priority assigned to a process |
+| PID | Unique process identifier |
+| Arrival Time (AT) | Time when the process enters the ready queue |
+| Burst Time (BT) | CPU execution time required |
+| Priority | Scheduling priority assigned to the process |
 
-### 2. CPU Scheduling Algorithms
+## Performance Metrics
 
-The application supports four scheduling algorithms:
+The simulator calculates the following metrics for every process:
 
-**First Come First Serve (FCFS)**
-- Executes processes according to arrival time.
-- Non-preemptive scheduling algorithm.
-
-**Shortest Job First (SJF)**
-- Selects the process with the shortest burst time among available processes.
-- Non-preemptive scheduling algorithm in this project.
-
-**Priority Scheduling**
-- Selects a process according to its assigned priority.
-- The priority scheduling implementation should specify whether it is preemptive or non-preemptive.
-
-**Round Robin (RR)**
-- Allocates CPU time to processes in turns.
-- Uses a configurable time quantum.
-- Preemptive scheduling algorithm.
-
-### 3. Gantt Chart Visualization
-
-Generates Gantt charts to represent the execution timeline of each scheduling algorithm:
-
-- FCFS Gantt Chart
-- SJF Gantt Chart
-- Priority Scheduling Gantt Chart
-- Round Robin Gantt Chart
-
-### 4. Performance Analysis
-
-The application calculates the following metrics for every process:
-
-| Metric | Formula / Meaning |
+| Metric | Formula / Description |
 |---|---|
-| Completion Time (CT) | Time at which a process finishes execution |
+| Completion Time (CT) | Time when a process finishes execution |
 | Turnaround Time (TAT) | CT - AT |
 | Waiting Time (WT) | TAT - BT |
 | Response Time (RT) | First CPU Start Time - AT |
 
-### 5. Algorithm Comparison
+It also calculates:
 
-The application compares the performance of all four scheduling algorithms using:
-
-- Average Waiting Time
 - Average Turnaround Time
+- Average Waiting Time
 - Average Response Time
-- Process execution sequence
-- Gantt chart visualization
+
+## Algorithm Comparison
+
+The comparison feature executes all four scheduling algorithms using the same process inputs.
+
+It provides:
+
+- Individual Gantt charts for each algorithm.
+- Process-wise scheduling metrics.
+- Average turnaround time comparison.
+- Average waiting time comparison.
+- Average response time comparison.
+- A combined Gantt chart comparison.
+- A grouped bar chart comparing average performance metrics.
+- Identification of the lowest average value for each metric.
 
 ## Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| Python | Core programming and scheduling logic |
-| Pandas | Process data and performance tables |
-| Plotly | Interactive Gantt chart visualization |
+| Python | Scheduling logic and application development |
+| Pandas | Process data management and performance tables |
+| Plotly | Interactive Gantt charts and comparison visualizations |
 | Git | Version control |
-| GitHub | Team collaboration and source code management |
+| GitHub | Source code hosting and team collaboration |
 
-## System Workflow
+## Project Structure
 
-1. Enter process details.
-2. Select a scheduling algorithm.
-3. Provide the time quantum for Round Robin.
-4. Execute the scheduling simulation.
-5. Generate the Gantt chart.
-6. Calculate performance metrics.
-7. Compare algorithm results.
-
-## Performance Metrics
-
-The simulator calculates:
-
-- Completion Time (CT)
-- Turnaround Time (TAT)
-- Waiting Time (WT)
-- Response Time (RT)
-- Average Turnaround Time
-- Average Waiting Time
-- Average Response Time
-
+```text
+Interactive-CPU-Scheduling-Simulator/
+│
+├── README.md
+├── requirements.txt
+└── scheduler.py
+```
 
 ## Installation and Setup
 
@@ -141,7 +134,7 @@ git clone YOUR_REPOSITORY_URL
 ### 2. Navigate to the project directory
 
 ```bash
-cd CPU-Scheduling-Visualizer
+cd Interactive-CPU-Scheduling-Simulator
 ```
 
 ### 3. Create a virtual environment
@@ -150,6 +143,103 @@ cd CPU-Scheduling-Visualizer
 python -m venv venv
 ```
 
-### 4. Activate the environment
+### 4. Activate the virtual environment
 
-Windows
+**Windows:**
+
+```bash
+venv\Scripts\activate
+```
+
+### 5. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+The required Python libraries are:
+
+```text
+pandas
+plotly
+```
+
+### 6. Run the application
+
+```bash
+python scheduler.py
+```
+
+To run the simulator without opening browser charts:
+
+```bash
+python scheduler.py --no-chart
+```
+
+## Application Menu
+
+After running the program, users can access the following options:
+
+| Option | Function |
+|---|---|
+| 1 | Enter processes manually |
+| 2 | Load sample processes |
+| 3 | View current processes |
+| 4 | Run FCFS |
+| 5 | Run SJF (Non-Preemptive) |
+| 6 | Run Round Robin |
+| 7 | Compare all algorithms |
+| 8 | Run Priority Scheduling |
+| 0 | Exit |
+
+## Sample Process Data
+
+The application includes predefined sample processes:
+
+| Process | Arrival Time | Burst Time | Priority |
+|---|---:|---:|---:|
+| P1 | 0 | 8 | 2 |
+| P2 | 1 | 4 | 1 |
+| P3 | 2 | 9 | 4 |
+| P4 | 3 | 5 | 3 |
+
+For Round Robin, users can configure the time quantum before execution.
+
+## Gantt Chart Visualization
+
+Plotly is used to generate interactive Gantt charts that display:
+
+- Process execution order.
+- CPU start and completion times.
+- Execution duration.
+- CPU idle periods.
+- Different process colours for easier identification.
+
+The charts open in the default web browser.
+
+## Future Scope
+
+- Implementation of preemptive Priority Scheduling.
+- Shortest Remaining Time First (SRTF).
+- Multilevel Queue Scheduling.
+- CPU utilization analysis.
+- Context switching analysis.
+- Exportable performance reports.
+- Additional performance visualization features.
+
+## Academic Information
+
+**Project Title:** Interactive CPU Scheduling Simulator  
+**Subject:** Operating System (ENCS351)  
+**Department:** Computer Science and Engineering  
+**School:** School of Engineering and Technology
+
+## Team Members
+
+Add the names, GitHub usernames and individual contributions of all team members here.
+
+## Project Objective
+
+The main objective of this project is to demonstrate CPU scheduling concepts practically and help students understand how different scheduling algorithms affect process execution, waiting time, turnaround time and response time.
+
+This is an educational simulator and does not control the actual CPU scheduler of an operating system.
