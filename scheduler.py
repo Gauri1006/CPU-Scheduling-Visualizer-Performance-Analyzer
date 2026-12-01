@@ -247,3 +247,203 @@ def colour_map(processes):
     cmap = {p.pid: PALETTE[i % len(PALETTE)] for i, p in enumerate(processes)}
     cmap["Idle"] = "#D3D3D3"
     return cmap
+
+
+
+def gantt_traces(segments, cmap, show_legend=True):
+    traces, seen = [], set()
+    for pid, start, end in segments:
+        traces.append(
+            go.Bar(
+                x=[end - start], y=["CPU"], base=[start], orientation="h",
+                name=pid, marker=dict(color=cmap[pid], line=dict(color="white", width=1)),
+                text=[pid], textposition="inside", insidetextanchor="middle",
+                hovertemplate=f"{pid}<br>Start: {start}<br>End: {end}"
+                              f"<br>Duration: {end - start}<extra></extra>",
+                showlegend=show_legend and pid not in seen,
+                legendgroup=pid,
+            )
+        )
+        seen.add(pid)
+    return traces
+
+
+def gantt_figure(segments, processes, title):
+    cmap = colour_map(processes)
+    fig = go.Figure(gantt_traces(segments, cmap))
+    ticks = sorted({t for _, s, e in segments for t in (s, e)})
+    fig.update_layout(
+        title=title, barmode="overlay", height=300,
+        xaxis=dict(title="Time", tickvals=ticks, range=[0, ticks[-1]]),
+        yaxis=dict(showticklabels=False),
+        legend_title="Process", bargap=0.3,
+    )
+    return fig
+
+
+# ---------------------------------------------------------------------------
+# 5. Algorithm comparison
+# ---------------------------------------------------------------------------
+def compare(processes, quantum):
+    runs = {}
+    for name in ("FCFS", "SJF", "Priority", "RR"):
+        runs[name] = run_algorithm(name, processes, quantum)
+
+    summary = pd.DataFrame(
+        [
+            {"Algorithm": name, **averages(df),
+             "Total Time": max(df["CT"]) - min(df["AT"])}
+            for name, (_, df) in runs.items()
+        ]
+    ).rename(columns={"TAT": "Avg TAT", "WT": "Avg WT", "RT": "Avg RT"})
+    return runs, summary
+
+
+def comparison_figures(runs, summary, processes, quantum):
+    cmap = colour_map(processes)
+    labels = [full_name(n, quantum) for n in runs]
+    gantt = make_subplots(
+        rows=len(runs), cols=1, shared_xaxes=True, subplot_titles=labels,
+        vertical_spacing=0.08,
+    )
+    for row, (name, (segments, _)) in enumerate(runs.items(), start=1):
+        for trace in gantt_traces(segments, cmap, show_legend=(row == 1)):
+            gantt.add_trace(trace, row=row, col=1)
+        gantt.update_yaxes(showticklabels=False, row=row, col=1)
+    gantt.update_layout(
+        title="Gantt Chart Comparison", barmode="overlay",
+        height=220 * len(runs),
+        legend_title="Process",
+    )
+    gantt.update_xaxes(title_text="Time", row=3, col=1)
+
+    bars = go.Figure()
+    for metric in ("Avg TAT", "Avg WT", "Avg RT"):
+        bars.add_trace(go.Bar(name=metric, x=summary["Algorithm"], y=summary[metric]))
+    bars.update_layout(
+        title="Average Metrics by Algorithm", barmode="group",
+        yaxis_title="Time units", xaxis_title="Algorithm",
+    )
+    return gantt, bars
+
+
+# ---------------------------------------------------------------------------
+# 6. Data and chart presentation (console + browser)
+# ---------------------------------------------------------------------------
+def show_figure(fig, enabled):
+    if not enabled:
+        return
+    try:
+        fig.show()
+    except Exception as exc:  # e.g. no browser available
+        print(f"  (Could not open the chart in a browser: {exc})")
+
+
+def print_timeline(segments):
+    print("\nExecution sequence:")
+    print("  " + " | ".join(f"{pid} [{s}-{e}]" for pid, s, e in segments))
+
+
+def print_results(name, quantum, segments, df):
+    print("\n" + "=" * 60)
+    print(full_name(name, quantum))
+    print("=" * 60)
+    print_timeline(segments)
+    print("\nProcess-wise results:")
+    print(df.to_string(index=False))
+    avg = averages(df)
+    print(f"\nAverage TAT = {avg['TAT']}   Average WT = {avg['WT']}   "
+          f"Average RT = {avg['RT']}")
+
+
+def run_single(name, processes, quantum, charts):
+    segments, df = run_algorithm(name, processes, quantum)
+    print_results(name, quantum, segments, df)
+    fig = gantt_figure(segments, processes, f"Gantt Chart - {full_name(name, quantum)}")
+    show_figure(fig, charts)
+
+
+def run_comparison(processes, quantum, charts):
+    runs, summary = compare(processes, quantum)
+    for name, (segments, df) in runs.items():
+        print_results(name, quantum, segments, df)
+    print("\n" + "=" * 60)
+    print("ALGORITHM COMPARISON (same process set)")
+    print("=" * 60)
+    print(summary.to_string(index=False))
+    for metric, label in (("Avg TAT", "turnaround"), ("Avg WT", "waiting"),
+                          ("Avg RT", "response")):
+        best = summary.loc[summary[metric].idxmin()]
+        print(f"  Lowest average {label} time: {best['Algorithm']} ({best[metric]})")
+    gantt, bars = comparison_figures(runs, summary, processes, quantum)
+    show_figure(gantt, charts)
+    show_figure(bars, charts)
+
+
+# ---------------------------------------------------------------------------
+# Menu / user interface
+# ---------------------------------------------------------------------------
+MENU = """
+==== Interactive CPU Scheduling Simulator ====
+ 1. Enter processes manually
+ 2. Load sample processes
+ 3. View current processes
+ 4. Run FCFS
+ 5. Run SJF (Non-Preemptive)
+ 6. Run Round Robin
+ 7. Compare all algorithms
+ 8. Run Priority (Non-Preemptive)
+ 0. Exit
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Interactive CPU Scheduling Simulator")
+    parser.add_argument("--no-chart", action="store_true",
+                        help="print results only; do not open charts in the browser")
+    args = parser.parse_args()
+    charts = not args.no_chart
+
+    processes, quantum = [], None
+
+    while True:
+        print(MENU)
+        choice = input("Choose an option: ").strip()
+
+        if choice == "0":
+            print("Goodbye!")
+            break
+        elif choice == "1":
+            processes = read_processes()
+            print("\nProcesses saved.")
+        elif choice == "2":
+            processes = list(SAMPLE_PROCESSES)
+            print("\nSample processes loaded:")
+            print(processes_table(processes).to_string(index=False))
+        elif choice == "3":
+            if processes:
+                print(processes_table(processes).to_string(index=False))
+            else:
+                print("No processes entered yet.")
+        elif choice in ("4", "5", "6", "7", "8"):
+            if not processes:
+                print("Please enter or load processes first (option 1 or 2).")
+                continue
+            if choice in ("6", "7"):
+                quantum = read_int("Time quantum (>= 1): ", 1)
+            if choice == "4":
+                run_single("FCFS", processes, None, charts)
+            elif choice == "5":
+                run_single("SJF", processes, None, charts)
+            elif choice == "6":
+                run_single("RR", processes, quantum, charts)
+            elif choice == "7":
+                run_comparison(processes, quantum, charts)
+            else:
+                run_single("Priority", processes, None, charts)
+        else:
+            print("Invalid option. Please choose from the menu.")
+
+
+if __name__ == "__main__":
+    main()
