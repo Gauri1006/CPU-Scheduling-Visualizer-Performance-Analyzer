@@ -123,35 +123,6 @@ The simulator calculates:
 - Average Waiting Time
 - Average Response Time
 
-## Project Structure
-
-```text
-CPU-Scheduling-Visualizer/
-│
-├── algorithms/
-│   ├── fcfs.py
-│   ├── sjf.py
-│   ├── priority.py
-│   └── round_robin.py
-│
-├── tests/
-│   ├── test_fcfs.py
-│   ├── test_sjf.py
-│   ├── test_priority.py
-│   └── test_round_robin.py
-│
-├── screenshots/
-│
-├── main.py
-├── process_input.py
-├── metrics.py
-├── gantt_chart.py
-├── comparison.py
-│
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
 
 ## Installation and Setup
 
