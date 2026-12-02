@@ -7,7 +7,7 @@ Algorithms : FCFS, SJF (Non-Preemptive), Priority (Non-Preemptive), Round Robin
 Metrics    : Completion Time (CT), Turnaround Time (TAT),
              Waiting Time (WT), Response Time (RT)
 Output     : Gantt chart (Plotly), results table (Pandas), comparison
-
+ 
 Run:  python scheduler.py
 """
 
