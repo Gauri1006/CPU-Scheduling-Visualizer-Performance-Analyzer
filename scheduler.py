@@ -14,7 +14,7 @@ Run:  python scheduler.py
 import argparse
 import sys
 from collections import deque
-
+ 
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
